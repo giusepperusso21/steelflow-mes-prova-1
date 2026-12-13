@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteelFlow MES — Gestione Produzione &amp; Macchine 4.0</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --brand: #1e3a5f;
+      --brand-hover: #152b47;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --ok-bg: #dcfce7;
+      --ok-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --err-bg: #fee2e2;
+      --err-text: #991b1b;
+      --qa-bg: #ede9fe;
+      --qa-text: #5b21b6;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 96px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 20px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(145deg, var(--brand), var(--accent));
+      color: #ffffff; font-weight: 800; font-size: 14px;
+      letter-spacing: 0.04em; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); }
+    .brand-sub { font-size: 12px; color: var(--ink-muted); }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fde68a;
+    }
+    .pill.online { background: var(--ok-bg); color: var(--ok-text); border-color: #bbf7d0; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink); font-size: 13px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: var(--accent); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+    .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    .btn-danger { background: #fff5f5; border-color: #fecaca; color: var(--err-text); }
+    .btn-danger:hover { background: var(--err-bg); border-color: #fca5a5; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 20px 16px; }
+    .desktop-tabs {
+      display: none; gap: 6px; margin-bottom: 18px; padding: 5px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-btn {
+      padding: 9px 16px; border-radius: 8px; border: none; background: transparent;
+      color: var(--ink-secondary); font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn:hover { color: var(--ink); background: var(--surface-subtle); }
+    .tab-btn.active { background: var(--brand); color: #ffffff; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .section-title { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); margin-bottom: 2px; }
+    .section-desc { font-size: 13px; color: var(--ink-muted); margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-num { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); margin-top: 4px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .chart-box {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .chart-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 10px; }
+    .legend-list { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 12px; color: var(--ink-secondary); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--ink-secondary); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; background: var(--surface); color: var(--ink);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      padding: 9px 12px; font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink-secondary); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+    .dash-row {
+      padding: 14px 16px; margin-bottom: 10px; background: var(--surface-subtle);
+      border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+    }
+    .dash-row:hover { background: var(--surface); border-color: var(--accent); }
+    .order-card { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .order-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+    .order-code { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+    .order-name { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .order-sub { font-size: 13px; color: var(--ink-secondary); margin-bottom: 10px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .b-work { background: var(--accent-soft); color: #0369a1; }
+    .b-wait { background: var(--warn-bg); color: var(--warn-text); }
+    .b-qa { background: var(--qa-bg); color: var(--qa-text); }
+    .b-late { background: var(--err-bg); color: var(--err-text); }
+    .b-done { background: var(--ok-bg); color: var(--ok-text); }
+    .bar-bg { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #0d9488); border-radius: 999px; }
+    .steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .step-chip {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--ink-secondary); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .step-chip.done { background: var(--ok-bg); border-color: #86efac; color: var(--ok-text); }
+    .stock-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 13px 15px; background: var(--surface-subtle);
+      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+    }
+    .timer-box { font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--brand); margin: 10px 0 14px; }
+    .telemetry-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+      padding: 8px 10px; background: #ffffff; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 11px; color: var(--ink-secondary);
+    }
+    .log-box {
+      background: #0f172a; color: #e2e8f0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; padding: 10px 12px; border-radius: 9px; max-height: 150px; overflow-y: auto;
+      line-height: 1.5; margin-top: 10px;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-panel {
+      width: 100%; max-width: 680px; max-height: 86vh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .detail-box { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 13px; margin-bottom: 14px; }
+    .preview-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    .preview-table th, .preview-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; }
+    .preview-table th { background: var(--surface-subtle); color: var(--ink-secondary); font-weight: 700; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.07); touch-action: manipulation;
+    }
+    .b-nav-btn {
+      background: transparent; border: none; color: var(--ink-secondary);
+      font-size: 11px; font-weight: 700; padding: 9px 2px; border-radius: 9px; cursor: pointer;
+    }
+    .b-nav-btn.active { color: #ffffff; background: var(--brand); }
+    .toast {
+      position: fixed; bottom: 92px; right: 16px; left: 16px; max-width: 420px; margin: 0 auto;
+      background: var(--ink); color: #ffffff; padding: 11px 15px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; z-index: 70; box-shadow: var(--shadow-md);
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 28px; }
+      .desktop-tabs { display: flex; }
+      .bottom-nav { display: none; }
+      .toast { bottom: 24px; left: auto; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">SF</div>
+      <div>
+        <div class="brand-title">SteelFlow MES</div>
+        <div class="brand-sub">Gestione Produzione &amp; Macchine 4.0</div>
+      </div>
+    </div>
+    <div class="top-bar">
+      <span class="pill" id="lanPill" onclick="openModal('lanModal')" style="cursor:pointer;">● Locale / Offline-First</span>
+      <button type="button" class="btn btn-sm" onclick="openModal('lanModal')">Macchine 4.0 / LAN</button>
+      <button type="button" class="btn btn-sm" onclick="openModal('importModal')">Importa CSV</button>
+      <button type="button" class="btn btn-sm" onclick="exportCSV()">CSV</button>
+      <button type="button" class="btn btn-sm" onclick="exportJSON()">JSON</button>
+      <button type="button" class="btn btn-sm btn-danger" onclick="resetDemoData()">Ripristina Demo</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="desktop-tabs">
+      <button type="button" class="tab-btn active" data-sec="dashboard">Dashboard &amp; Grafici</button>
+      <button type="button" class="tab-btn" data-sec="commesse">Commesse</button>
+      <button type="button" class="tab-btn" data-sec="macchine">Reparti &amp; Macchine</button>
+      <button type="button" class="tab-btn" data-sec="magazzino">Magazzino Materiali</button>
+      <button type="button" class="tab-btn" data-sec="operatore">Terminale Operatore</button>
+    </div>
+
+    <section id="sec-dashboard" class="sec">
+      <div class="card">
+        <div class="section-title">Dashboard Riepilogativa &amp; Analisi Produzione</div>
+        <div class="section-desc">Monitoraggio KPI in tempo reale, grafici avanzamento commesse e stato impianti</div>
+        <div class="kpi-grid" id="kpiBox"></div>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="switchSec('commesse'); document.getElementById('ordCode').focus();">+ Nuova Commessa</button>
+          <button type="button" class="btn btn-sm" onclick="switchSec('macchine'); openMachineModal();">+ Nuova Macchina</button>
+          <button type="button" class="btn btn-sm" onclick="switchSec('magazzino'); openStockModal();">+ Nuovo Prodotto</button>
+          <button type="button" class="btn btn-sm" onclick="openModal('lanModal')">Connetti Macchine 4.0</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title" style="font-size:16px;">Grafici Produzione &amp; Carico Officina</div>
+            <div class="section-desc" style="margin-bottom:0;">Aggiornamento automatico al variare di commesse, macchine e giacenze</div>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="chart-box">
+            <div class="chart-title">Distribuzione Stato Commesse</div>
+            <div id="chartOrdersStatus"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">Carico Operativo Macchine (%)</div>
+            <div id="chartMachinesLoad"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">Ore Consuntivate per Reparto</div>
+            <div id="chartDeptHours"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title" style="font-size:16px;">Commesse Attive</div>
+            <div class="section-desc" style="margin-bottom:0;">Tocca una commessa per aprire la scheda e gestire fasi, note e stato</div>
+          </div>
+        </div>
+        <div id="dashActiveList"></div>
+      </div>
+    </section>
+
+    <section id="sec-commesse" class="sec hidden">
+      <div class="card">
+        <div class="section-title">Nuova Commessa</div>
+        <form onsubmit="createOrder(event)">
+          <div class="grid-2">
+            <div class="field"><label for="ordCode">Codice Commessa</label><input id="ordCode" placeholder="Es. COM-2026-012" required /></div>
+            <div class="field"><label for="ordClient">Cliente</label><input id="ordClient" placeholder="Es. Officina Meccanica Rossi" required /></div>
+            <div class="field"><label for="ordDesc">Descrizione / Articolo</label><input id="ordDesc" placeholder="Es. Tettoia metallica con pannelli sandwich" required /></div>
+            <div class="field"><label for="ordMat">Materiale &amp; Consegna</label><input id="ordMat" placeholder="Es. Lamiera S235 4mm • Consegna 2026-12-20" /></div>
+          </div>
+          <div class="row">
+            <button class="btn btn-primary" type="submit">Salva Commessa</button>
+            <button class="btn" type="button" onclick="openModal('importModal')">Importa da Excel / CSV</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="field"><input id="searchInput" placeholder="Cerca codice, cliente, articolo..." oninput="renderOrders()" /></div>
+        <div class="row" style="margin-bottom:14px;">
+          <button type="button" class="chip active" data-st="Tutte" onclick="pickFilter('Tutte', this)">Tutte</button>
+          <button type="button" class="chip" data-st="In Lavorazione" onclick="pickFilter('In Lavorazione', this)">In Lavorazione</button>
+          <button type="button" class="chip" data-st="In Attesa" onclick="pickFilter('In Attesa', this)">In Attesa</button>
+          <button type="button" class="chip" data-st="Controllo Qualità" onclick="pickFilter('Controllo Qualità', this)">Controllo Qualità</button>
+          <button type="button" class="chip" data-st="In Ritardo" onclick="pickFilter('In Ritardo', this)">In Ritardo</button>
+          <button type="button" class="chip" data-st="Completate" onclick="pickFilter('Completate', this)">Completate</button>
+        </div>
+        <div id="ordersContainer"></div>
+      </div>
+    </section>
+
+    <section id="sec-macchine" class="sec hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Reparti, Carico &amp; Connessione Macchine</div>
+            <div class="section-desc" style="margin-bottom:0;">Configura IP, protocollo (OPC-UA, Modbus TCP, REST) e leggi telemetria</div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-sm" onclick="syncMachinesNow()">Sincronizza Macchine</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openMachineModal()">+ Nuova Macchina</button>
+          </div>
+        </div>
+        <div class="grid-2" id="machinesContainer"></div>
+      </div>
+    </section>
+
+    <section id="sec-magazzino" class="sec hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <div class="section-title">Magazzino Materie Prime</div>
+            <div class="section-desc" style="margin-bottom:0;">Lamiere, profili, tubolari e consumabili</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openStockModal()">+ Aggiungi Prodotto</button>
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <button type="button" class="chip active" id="fltAllMat" onclick="toggleLowStock(false)">Tutti i Materiali</button>
+          <button type="button" class="chip" id="fltLowMat" onclick="toggleLowStock(true)">Solo Scorta Bassa / Esauriti</button>
+          <button type="button" class="btn btn-sm" onclick="openModal('importModal')">Importa Excel / CSV</button>
+        </div>
+        <div class="field"><input id="matSearch" placeholder="Cerca lamiera, profilo, codice..." oninput="renderStock()" /></div>
+        <div id="stockContainer"></div>
+      </div>
+    </section>
+
+    <section id="sec-operatore" class="sec hidden">
+      <div class="card">
+        <div class="section-title">Terminale Operatore Officina</div>
+        <div class="section-desc">Seleziona centro di lavoro, invia programma/commessa alla macchina e avvia il cronometro</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="deptSelect">Seleziona Centro di Lavoro</label>
+            <select id="deptSelect" onchange="renderOperatorView()">
+              <option value="Taglio Laser">Taglio Laser</option>
+              <option value="Piegatura CNC">Piegatura CNC</option>
+              <option value="Saldatura">Saldatura</option>
+              <option value="Verniciatura">Verniciatura</option>
+              <option value="Collaudo">Collaudo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="opOrderSelect">Coda Lavorazioni del Reparto</label>
+            <select id="opOrderSelect" onchange="renderOperatorView()"></select>
+          </div>
+        </div>
+        <div id="opOrderInfo" style="margin-top:6px;"></div>
+        <div class="timer-box" id="opTimer">00:00:00</div>
+        <div class="row">
+          <button type="button" class="btn btn-primary" onclick="opStart()">Avvia Tempo</button>
+          <button type="button" class="btn" onclick="opPause()">Pausa</button>
+          <button type="button" class="btn" onclick="sendJobToMachine()">Invia Commessa a Macchina</button>
+          <button type="button" class="btn" onclick="openAdvanceModal()">Conferma Avanzamento Fase</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODALE DETTAGLIO COMMESSA -->
+  <div id="orderDetailModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'orderDetailModal')">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div><div class="order-code" id="detCode">COM-000</div><h3 id="detTitle">Dettaglio Commessa</h3></div>
+        <button type="button" class="btn btn-sm" onclick="closeModal('orderDetailModal')">Chiudi</button>
+      </div>
+      <div class="detail-box">
+        <div class="order-head" style="margin-bottom:8px;">
+          <span style="font-size:13px; color:var(--ink-secondary);" id="detMat">Materiale</span>
+          <span class="badge" id="detBadge">Stato</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="detBar" style="width:0%"></div></div>
+        <div style="font-size:12px; color:var(--ink-muted);" id="detStats">Avanzamento: 0% • Ore: 0.0h</div>
+      </div>
+      <div class="field"><label>Fasi di Lavorazione</label><div class="steps" id="detPhases"></div></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="detStatusSel">Aggiorna Stato Commessa</label>
+          <select id="detStatusSel" onchange="updateDetailQuick()">
+            <option value="In Lavorazione">In Lavorazione</option>
+            <option value="In Attesa">In Attesa</option>
+            <option value="Controllo Qualità">Controllo Qualità</option>
+            <option value="In Ritardo">In Ritardo</option>
+            <option value="Completate">Completate</option>
+          </select>
+        </div>
+        <div class="field"><label for="detHoursInp">Ore Consuntivate Totali</label><input id="detHoursInp" type="number" step="0.1" min="0" onchange="updateDetailQuick()" /></div>
+      </div>
+      <div class="field"><label for="detNotesInp">Note Tecniche / Avanzamento Officina</label><textarea id="detNotesInp" rows="3" onchange="updateDetailQuick()"></textarea></div>
+      <div class="row" style="margin-top:10px;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="sendOrderToOperator()">Apri in Bordo Macchina</button>
+        <button type="button" class="btn btn-sm" onclick="editFromDetail()">Modifica Dati Anagrafici</button>
+        <button type="button" class="btn btn-sm btn-danger" onclick="deleteFromDetail()">Elimina Commessa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE MODIFICA COMMESSA -->
+  <div id="editOrderModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'editOrderModal')">
+    <div class="modal-panel">
+      <div class="modal-head"><h3>Modifica Commessa</h3><button type="button" class="btn btn-sm" onclick="closeModal('editOrderModal')">Chiudi</button></div>
+      <form onsubmit="saveEditedOrder(event)">
+        <input type="hidden" id="editOrdId" />
+        <div class="grid-2">
+          <div class="field"><label for="editOrdCode">Codice Commessa</label><input id="editOrdCode" required /></div>
+          <div class="field"><label for="editOrdClient">Cliente</label><input id="editOrdClient" required /></div>
+          <div class="field"><label for="editOrdDesc">Descrizione / Articolo</label><input id="editOrdDesc" required /></div>
+          <div class="field"><label for="editOrdMat">Materiale &amp; Consegna</label><input id="editOrdMat" /></div>
+          <div class="field">
+            <label for="editOrdStatus">Stato Commessa</label>
+            <select id="editOrdStatus">
+              <option value="In Lavorazione">In Lavorazione</option>
+              <option value="In Attesa">In Attesa</option>
+              <option value="Controllo Qualità">Controllo Qualità</option>
+              <option value="In Ritardo">In Ritardo</option>
+              <option value="Completate">Completate</option>
+            </select>
+          </div>
+          <div class="field"><label for="editOrdHours">Ore Consuntivate</label><input id="editOrdHours" type="number" step="0.1" min="0" /></div>
+        </div>
+        <div class="row" style="margin-top:8px;"><button class="btn btn-primary" type="submit">Salva Modifiche</button><button class="btn" type="button" onclick="closeModal('editOrderModal')">Annulla</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE MACCHINA + PARAMETRI RETE 4.0 -->
+  <div id="machineModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'machineModal')">
+    <div class="modal-panel">
+      <div class="modal-head"><h3 id="machineModalTitle">Nuova Macchina</h3><button type="button" class="btn btn-sm" onclick="closeModal('machineModal')">Chiudi</button></div>
+      <form onsubmit="saveMachine(event)">
+        <input type="hidden" id="machId" />
+        <div class="grid-2">
+          <div class="field"><label for="machName">Nome Macchina / Impianto</label><input id="machName" required /></div>
+          <div class="field">
+            <label for="machDept">Reparto / Fase Collegata</label>
+            <select id="machDept">
+              <option value="Taglio Laser">Taglio Laser</option>
+              <option value="Piegatura CNC">Piegatura CNC</option>
+              <option value="Saldatura">Saldatura</option>
+              <option value="Verniciatura">Verniciatura</option>
+              <option value="Collaudo">Collaudo</option>
+              <option value="Taglio Profili">Taglio Profili</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="machStatus">Stato Operativo</label>
+            <select id="machStatus">
+              <option value="Operativa">Operativa</option>
+              <option value="Setup">Setup</option>
+              <option value="Manutenzione">Manutenzione</option>
+              <option value="Ferma">Ferma</option>
+            </select>
+          </div>
+          <div class="field"><label for="machLoad">Percentuale Carico (%)</label><input id="machLoad" type="number" min="0" max="100" value="50" required /></div>
+          <div class="field"><label for="machIp">Indirizzo IP PLC / CNC (LAN)</label><input id="machIp" placeholder="Es. 192.168.1.101" /></div>
+          <div class="field">
+            <label for="machProtocol">Protocollo Industria 4.0</label>
+            <select id="machProtocol">
+              <option value="OPC-UA">OPC-UA</option>
+              <option value="Modbus TCP">Modbus TCP</option>
+              <option value="REST / JSON">REST / JSON</option>
+              <option value="MTConnect">MTConnect</option>
+              <option value="Cartella Condivisa">Cartella Condivisa</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;"><button class="btn btn-primary" type="submit">Salva Macchina</button><button class="btn" type="button" onclick="closeModal('machineModal')">Annulla</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE MAGAZZINO -->
+  <div id="stockModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'stockModal')">
+    <div class="modal-panel">
+      <div class="modal-head"><h3 id="stockModalTitle">Aggiungi Prodotto a Magazzino</h3><button type="button" class="btn btn-sm" onclick="closeModal('stockModal')">Chiudi</button></div>
+      <form onsubmit="saveStockProduct(event)">
+        <input type="hidden" id="stkId" />
+        <div class="field"><label for="stkName">Descrizione Materiale / Codice Articolo</label><input id="stkName" required /></div>
+        <div class="grid-2">
+          <div class="field"><label for="stkQty">Quantità Disponibile</label><input id="stkQty" type="number" min="0" step="1" value="10" required /></div>
+          <div class="field"><label for="stkMin">Scorta Minima di Allerta</label><input id="stkMin" type="number" min="0" step="1" value="5" required /></div>
+          <div class="field">
+            <label for="stkUnit">Unità di Misura</label>
+            <select id="stkUnit">
+              <option value="fogli">fogli</option><option value="barre">barre</option><option value="pannelli">pannelli</option>
+              <option value="pz">pz</option><option value="kg">kg</option><option value="mt">mt</option><option value="rotoli">rotoli</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px;"><button class="btn btn-primary" type="submit">Salva Prodotto</button><button class="btn" type="button" onclick="closeModal('stockModal')">Annulla</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE CONNESSIONE MACCHINE 4.0 / SERVER LAN -->
+  <div id="lanModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'lanModal')">
+    <div class="modal-panel">
+      <div class="modal-head"><h3>Connessione Macchine Industria 4.0 &amp; Server LAN</h3><button type="button" class="btn btn-sm" onclick="closeModal('lanModal')">Chiudi</button></div>
+      <p class="section-desc">Collega l'app al Gateway Bridge dell'officina (<code>bridge/machine-bridge.js</code>) per leggere lo stato reale dai PLC/CNC (OPC-UA / Modbus TCP) ogni 5 secondi, oppure attiva il simulatore telemetria live per testare i grafici.</p>
+      <div class="field">
+        <label for="lanUrlInput">Indirizzo Gateway Macchine Officina (HTTP / LAN)</label>
+        <input id="lanUrlInput" placeholder="Es. http://192.168.1.50:3000" />
+      </div>
+      <div class="row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-sm" onclick="testLanUrl()">Testa Connessione Reale</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="saveLanUrl()">Salva &amp; Avvia Polling</button>
+        <button type="button" class="btn btn-sm" id="simToggleBtn" onclick="toggleTelemetrySim()">Avvia Simulatore Live</button>
+      </div>
+      <div class="log-box" id="machineCommLog">[Sistema] Pronto per connessione Gateway Macchine LAN (OPC-UA / Modbus / REST).</div>
+    </div>
+  </div>
+
+  <!-- MODALE AVANZAMENTO -->
+  <div id="advanceModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'advanceModal')">
+    <div class="modal-panel">
+      <div class="modal-head"><h3>Conferma Avanzamento Fase</h3><button type="button" class="btn btn-sm" onclick="closeModal('advanceModal')">Chiudi</button></div>
+      <div id="advSummary" class="section-desc"></div>
+      <div class="grid-2">
+        <div class="field"><label for="advHours">Ore da Aggiungere al Consuntivo</label><input id="advHours" type="number" step="0.1" min="0" value="0.5" /></div>
+        <div class="field"><label for="advScrap">Q.tà Scartata / Rilavorare</label><input id="advScrap" type="number" min="0" value="0" /></div>
+      </div>
+      <div class="field"><label for="advMatSelect">Materiale Magazzino da Scaricare (Opzionale)</label><select id="advMatSelect"><option value="">Nessuno scarico materiale</option></select></div>
+      <div class="field"><label for="advNote">Note Operatore / Segnalazioni</label><input id="advNote" /></div>
+      <div class="row"><button type="button" class="btn btn-primary" onclick="confirmAdvanceStep()">Conferma &amp; Avanza</button><button type="button" class="btn" onclick="closeModal('advanceModal')">Annulla</button></div>
+    </div>
+  </div>
+
+  <!-- MODALE IMPORT CSV -->
+  <div id="importModal" class="modal-backdrop hidden" onclick="backdropClose(event, 'importModal')">
+    <div class="modal-panel">
+      <div class="modal-head"><h3>Importatore Distinte Base, Ordini &amp; Magazzino (Excel / CSV)</h3><button type="button" class="btn btn-sm" onclick="closeModal('importModal')">Chiudi</button></div>
+      <p class="section-desc">Formato: <code>Codice Commessa; Cliente; Descrizione; Materiale</code></p>
+      <div class="row" style="margin-bottom:10px;">
+        <button type="button" class="btn btn-sm" onclick="fillCsvSample()">Carica Esempio</button>
+        <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCsvFile(event)" style="max-width:240px;" />
+      </div>
+      <div class="field"><label for="csvPaste">Incolla righe CSV o Excel</label><textarea id="csvPaste" rows="4" oninput="parseCsvPreview()"></textarea></div>
+      <div id="csvPreviewBox"></div>
+      <div class="row" style="margin-top:12px;"><button type="button" class="btn btn-primary" onclick="applyCsvImport()">Importa Righe Valide</button><button type="button" class="btn" onclick="closeModal('importModal')">Chiudi</button></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navigazione principale">
+    <button type="button" class="b-nav-btn active" data-sec="dashboard">Grafici</button>
+    <button type="button" class="b-nav-btn" data-sec="commesse">Commesse</button>
+    <button type="button" class="b-nav-btn" data-sec="macchine">Macchine</button>
+    <button type="button" class="b-nav-btn" data-sec="magazzino">Magazzino</button>
+    <button type="button" class="b-nav-btn" data-sec="operatore">Operatore</button>
+  </nav>
+
+  <div id="toastBox" class="toast hidden"></div>
+
+  <script>
+    const KEY = "steelflow_mes_cap_v2";
+    const PHASES = ["Taglio Laser", "Piegatura CNC", "Saldatura", "Verniciatura", "Collaudo"];
+
+    function cloneDemo() {
+      return {
+        lanUrl: "",
+        orders: [
+          { id: 1, code: "COM-2026-001", client: "Edilizia Toscana Srl", desc: "Pensilina ingresso con pannelli sandwich", mat: "S235JR 4mm • Consegna 2026-12-18", status: "In Lavorazione", hours: 5.5, notes: "Zincatura a caldo + verniciatura RAL 8017", phases: PHASES.map((name, i) => ({ name, done: i < 2 })) },
+          { id: 2, code: "COM-2026-002", client: "Logistica Centro Spa", desc: "Struttura metallica tettoia e gronde", mat: "UPN 140 + S235JR • Consegna 2026-12-15", status: "In Ritardo", hours: 9.0, notes: "Priorità massima per spedizione venerdì", phases: PHASES.map((name, i) => ({ name, done: i < 3 })) },
+          { id: 3, code: "COM-2026-003", client: "Meccanica Casentino", desc: "Ripari e carterature per linea taglio", mat: "Inox AISI 304 2mm • Consegna 2026-12-22", status: "Controllo Qualità", hours: 4.0, notes: "Verifica quote fori di fissaggio", phases: PHASES.map((name, i) => ({ name, done: i < 4 })) },
+          { id: 4, code: "COM-2026-004", client: "Carpenteria Valdarno", desc: "Staffaggi e piastre ancoraggio H250", mat: "S275JR 10mm • Consegnata", status: "Completate", hours: 6.5, notes: "Collaudo dimensionale superato", phases: PHASES.map((name) => ({ name, done: true })) }
+        ],
+        machines: [
+          { id: "m1", name: "Taglio Laser Fibra 6kW", dept: "Taglio Laser", status: "Operativa", load: 82, ip: "192.168.1.101", protocol: "OPC-UA", piecesToday: 142, connected: true },
+          { id: "m2", name: "Pressopiega CNC 180T", dept: "Piegatura CNC", status: "Operativa", load: 66, ip: "192.168.1.102", protocol: "Modbus TCP", piecesToday: 95, connected: true },
+          { id: "m3", name: "Postazione Saldatura MIG/MAG", dept: "Saldatura", status: "Setup", load: 42, ip: "192.168.1.103", protocol: "REST / JSON", piecesToday: 28, connected: false },
+          { id: "m4", name: "Cabina Verniciatura & Primer", dept: "Verniciatura", status: "Operativa", load: 58, ip: "192.168.1.104", protocol: "Modbus TCP", piecesToday: 64, connected: true }
+        ],
+        stock: [
+          { id: 1, name: "Lamiera Nero S235JR (2000x1000x4mm)", qty: 16, min: 10, unit: "fogli" },
+          { id: 2, name: "Profilo UPN 140 (barra 6m)", qty: 6, min: 8, unit: "barre" },
+          { id: 3, name: "Pannello Sandwich 5 Greche H40", qty: 22, min: 10, unit: "pannelli" },
+          { id: 4, name: "Lamiera Zincata Sp. 2mm", qty: 0, min: 6, unit: "fogli" }
+        ]
+      };
+    }
+
+    let db = loadDB();
+    let stFilter = "Tutte";
+    let onlyLowStock = false;
+    let opSec = 0;
+    let opTimerRef = null;
+    let parsedCsvRows = [];
+    let currentDetailOrderId = null;
+    let lanPollingRef = null;
+    let simPollingRef = null;
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.orders) && Array.isArray(p.machines) && Array.isArray(p.stock)) return p;
+        }
+      } catch (e) {}
+      return cloneDemo();
+    }
+
+    function saveDB() {
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toastBox");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function appendCommLog(text) {
+      const box = document.getElementById("machineCommLog");
+      if (!box) return;
+      const now = new Date().toLocaleTimeString("it-IT");
+      box.innerHTML += `<br>[${now}] ${text}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openModal(id) {
+      if (id === "lanModal") document.getElementById("lanUrlInput").value = db.lanUrl || "";
+      if (id === "advanceModal") {
+        const sel = document.getElementById("advMatSelect");
+        sel.innerHTML = `<option value="">Nessuno scarico materiale</option>` + db.stock.map(s => `<option value="${s.id}">${s.name} (${s.qty} ${s.unit})</option>`).join("");
+        const ord = getSelectedOpOrder();
+        const nextPh = ord ? ord.phases.find(p => !p.done) : null;
+        document.getElementById("advSummary").textContent = ord ? `${ord.code} — ${ord.client} • Fase: ${nextPh ? nextPh.name : "Completata"}` : "Nessuna commessa selezionata";
+        document.getElementById("advHours").value = Math.max(0.1, Number((opSec / 3600).toFixed(1)) || 0.5);
+        document.getElementById("advScrap").value = 0;
+        document.getElementById("advNote").value = "";
+      }
+      const m = document.getElementById(id);
+      if (m) m.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) m.classList.add("hidden");
+    }
+
+    function backdropClose(ev, id) {
+      if (ev.target.id === id) closeModal(id);
+    }
+
+    function switchSec(name) {
+      if (!name) return;
+      document.querySelectorAll(".sec").forEach(s => s.classList.add("hidden"));
+      const target = document.getElementById("sec-" + name);
+      if (target) target.classList.remove("hidden");
+      document.querySelectorAll(".tab-btn, .b-nav-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === name));
+      window.scrollTo({ top: 0, behavior: "instant" });
+      renderAll();
+    }
+
+    function bindNavButtons() {
+      document.querySelectorAll(".b-nav-btn, .tab-btn").forEach(btn => {
+        const sec = btn.dataset.sec;
+        if (!sec) return;
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          switchSec(sec);
+        });
+      });
+    }
+
+    function pctOrder(o) {
+      return (!o || !Array.isArray(o.phases) || !o.phases.length) ? 0 : Math.round((o.phases.filter(p => p.done).length / o.phases.length) * 100);
+    }
+
+    function badgeCls(st) {
+      return ({ "In Lavorazione": "b-work", "In Attesa": "b-wait", "Controllo Qualità": "b-qa", "In Ritardo": "b-late", "Completate": "b-done" })[st] || "b-wait";
+    }
+
+    function renderKPI() {
+      const active = db.orders.filter(o => o.status !== "Completate").length;
+      const late = db.orders.filter(o => o.status === "In Ritardo").length;
+      const machOn = db.machines.filter(m => m.status === "Operativa").length;
+      const totalPieces = db.machines.reduce((acc, m) => acc + (Number(m.piecesToday) || 0), 0);
+      document.getElementById("kpiBox").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Commesse Attive</div><div class="kpi-num">${active}</div></div>
+        <div class="kpi-card"><div class="kpi-label">In Ritardo</div><div class="kpi-num" style="color:${late ? "var(--err-text)" : "var(--ok-text)"}">${late}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Macchine Operative</div><div class="kpi-num">${machOn}/${db.machines.length}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Pezzi Prodotti Oggi</div><div class="kpi-num" style="color:var(--accent);">${totalPieces}</div></div>`;
+    }
+
+    function renderCharts() {
+      const statusDefs = [
+        { label: "In Lavorazione", color: "#0284c7" },
+        { label: "In Attesa", color: "#f59e0b" },
+        { label: "Controllo Qualità", color: "#7c3aed" },
+        { label: "In Ritardo", color: "#dc2626" },
+        { label: "Completate", color: "#16a34a" }
+      ];
+      const counts = statusDefs.map(d => ({ ...d, val: db.orders.filter(o => o.status === d.label).length }));
+      const totalOrd = counts.reduce((s, x) => s + x.val, 0) || 1;
+      const r = 38, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const rings = counts.filter(c => c.val > 0).map(c => {
+        const dash = (c.val / totalOrd) * circ;
+        const seg = `<circle cx="52" cy="52" r="${r}" fill="none" stroke="${c.color}" stroke-width="15" stroke-dasharray="${dash} ${circ - dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 52 52)" />`;
+        offset += dash;
+        return seg;
+      }).join("");
+
+      document.getElementById("chartOrdersStatus").innerHTML = `
+        <div style="display:flex; align-items:center; gap:14px;">
+          <svg width="104" height="104" viewBox="0 0 104 104" style="flex-shrink:0;">
+            <circle cx="52" cy="52" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="15" />
+            ${rings}
+            <text x="52" y="56" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${db.orders.length}</text>
+          </svg>
+          <div class="legend-list" style="margin-top:0; flex-direction:column; gap:5px;">
+            ${counts.map(c => `<div class="legend-item"><span class="legend-dot" style="background:${c.color};"></span>${c.label}: <strong>${c.val}</strong></div>`).join("")}
+          </div>
+        </div>`;
+
+      document.getElementById("chartMachinesLoad").innerHTML = db.machines.length
+        ? db.machines.map(m => {
+            const barColor = m.status === "Ferma" || m.status === "Manutenzione" ? "#dc2626" : m.load >= 80 ? "#0284c7" : "#0d9488";
+            return `<div style="margin-bottom:9px;">
+              <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; margin-bottom:3px;">
+                <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:75%;">${m.name}</span>
+                <span>${m.load}%</span>
+              </div>
+              <div style="height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                <div style="width:${m.load}%; height:100%; background:${barColor}; border-radius:999px; transition:width 0.3s ease;"></div>
+              </div>
+            </div>`;
+          }).join("")
+        : `<p class="section-desc" style="margin:0;">Nessuna macchina configurata</p>`;
+
+      const deptHours = PHASES.map(ph => {
+        const hrs = db.orders.reduce((acc, o) => {
+          const doneCnt = o.phases.filter(p => p.done).length || 1;
+          const isDone = o.phases.some(p => p.name === ph && p.done);
+          return acc + (isDone ? (Number(o.hours) || 0) / doneCnt : 0);
+        }, 0);
+        return { name: ph.split(" ")[0], full: ph, hrs: Number(hrs.toFixed(1)) };
+      });
+      const maxH = Math.max(1, ...deptHours.map(d => d.hrs));
+      document.getElementById("chartDeptHours").innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; align-items:end; height:118px; padding-top:14px;">
+          ${deptHours.map(d => {
+            const hPct = Math.max(10, Math.round((d.hrs / maxH) * 80));
+            return `<div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:10px; font-weight:700; color:var(--ink-secondary);">${d.hrs}h</span>
+              <div style="width:100%; max-width:28px; height:${hPct}px; background:linear-gradient(180deg, #0284c7, #1e3a5f); border-radius:6px 6px 2px 2px;"></div>
+              <span style="font-size:10px; font-weight:600; color:var(--ink-muted);">${d.name}</span>
+            </div>`;
+          }).join("")}
+        </div>`;
+    }
+
+    function renderDashList() {
+      const box = document.getElementById("dashActiveList");
+      const list = db.orders.filter(o => o.status !== "Completate");
+      if (!list.length) {
+        box.innerHTML = `<p class="section-desc" style="margin:0;">Nessuna commessa attiva.</p>`;
+        return;
+      }
+      box.innerHTML = list.map(o => {
+        const p = pctOrder(o);
+        const nextPhase = o.phases.find(ph => !ph.done);
+        return `<div class="dash-row" onclick="openOrderDetail(${o.id})">
+          <div class="order-head"><div><div class="order-code">${o.code} • Fase: ${nextPhase ? nextPhase.name : "Completata"}</div><strong>${o.client} — ${o.desc}</strong></div><span class="badge ${badgeCls(o.status)}">${o.status}</span></div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--ink-muted);"><span>Avanzamento: ${p}% • Ore: ${Number(o.hours || 0).toFixed(1)}h</span><span style="color:var(--accent); font-weight:700;">Apri scheda →</span></div>
+        </div>`;
+      }).join("");
+    }
+
+    function openOrderDetail(id) {
+      currentDetailOrderId = id;
+      renderOrderDetail();
+      openModal("orderDetailModal");
+    }
+
+    function renderOrderDetail() {
+      const o = db.orders.find(x => x.id === currentDetailOrderId);
+      if (!o) return;
+      const p = pctOrder(o);
+      document.getElementById("detCode").textContent = o.code;
+      document.getElementById("detTitle").textContent = `${o.client} — ${o.desc}`;
+      document.getElementById("detMat").textContent = o.mat;
+      const badge = document.getElementById("detBadge");
+      badge.textContent = o.status;
+      badge.className = "badge " + badgeCls(o.status);
+      document.getElementById("detBar").style.width = p + "%";
+      document.getElementById("detStats").textContent = `Avanzamento: ${p}% • Ore consuntivate: ${Number(o.hours || 0).toFixed(1)}h`;
+      document.getElementById("detPhases").innerHTML = o.phases.map((ph, i) => `<button type="button" class="step-chip ${ph.done ? "done" : ""}" onclick="togglePhaseInDetail(${i})">${ph.done ? "✓ " : ""}${ph.name}</button>`).join("");
+      document.getElementById("detStatusSel").value = o.status;
+      document.getElementById("detHoursInp").value = o.hours;
+      document.getElementById("detNotesInp").value = o.notes || "";
+    }
+
+    function togglePhaseInDetail(idx) {
+      togglePhase(currentDetailOrderId, idx);
+      renderOrderDetail();
+    }
+
+    function updateDetailQuick() {
+      const o = db.orders.find(x => x.id === currentDetailOrderId);
+      if (!o) return;
+      o.status = document.getElementById("detStatusSel").value;
+      o.hours = Math.max(0, parseFloat(document.getElementById("detHoursInp").value) || 0);
+      o.notes = document.getElementById("detNotesInp").value;
+      if (o.status === "Completate") o.phases.forEach(p => { p.done = true; });
+      saveDB();
+      renderOrderDetail();
+      renderAll();
+      toast(`Commessa ${o.code} aggiornata`);
+    }
+
+    function sendOrderToOperator() {
+      const o = db.orders.find(x => x.id === currentDetailOrderId);
+      if (!o) return;
+      const next = o.phases.find(p => !p.done);
+      closeModal("orderDetailModal");
+      switchSec("operatore");
+      if (next) {
+        const d = document.getElementById("deptSelect");
+        if ([...d.options].some(opt => opt.value === next.name)) d.value = next.name;
+      }
+      renderOperatorView();
+      document.getElementById("opOrderSelect").value = o.id;
+      renderOperatorView();
+    }
+
+    function editFromDetail() {
+      const id = currentDetailOrderId;
+      closeModal("orderDetailModal");
+      openEditOrderModal(id);
+    }
+
+    function deleteFromDetail() {
+      const id = currentDetailOrderId;
+      closeModal("orderDetailModal");
+      deleteOrder(id);
+    }
+
+    function createOrder(e) {
+      e.preventDefault();
+      const code = document.getElementById("ordCode").value.trim();
+      const client = document.getElementById("ordClient").value.trim();
+      const desc = document.getElementById("ordDesc").value.trim();
+      const mat = document.getElementById("ordMat").value.trim() || "Materiale da definire";
+      if (!code || !client || !desc) return;
+      db.orders.unshift({ id: Date.now(), code, client, desc, mat, status: "In Lavorazione", hours: 0, notes: "", phases: PHASES.map(name => ({ name, done: false })) });
+      saveDB();
+      e.target.reset();
+      renderAll();
+      toast(`Commessa ${code} creata`);
+    }
+
+    function openEditOrderModal(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById("editOrdId").value = o.id;
+      document.getElementById("editOrdCode").value = o.code;
+      document.getElementById("editOrdClient").value = o.client;
+      document.getElementById("editOrdDesc").value = o.desc;
+      document.getElementById("editOrdMat").value = o.mat;
+      document.getElementById("editOrdStatus").value = o.status;
+      document.getElementById("editOrdHours").value = o.hours;
+      openModal("editOrderModal");
+    }
+
+    function saveEditedOrder(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById("editOrdId").value);
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      o.code = document.getElementById("editOrdCode").value.trim();
+      o.client = document.getElementById("editOrdClient").value.trim();
+      o.desc = document.getElementById("editOrdDesc").value.trim();
+      o.mat = document.getElementById("editOrdMat").value.trim();
+      o.status = document.getElementById("editOrdStatus").value;
+      o.hours = Math.max(0, parseFloat(document.getElementById("editOrdHours").value) || 0);
+      if (o.status === "Completate") o.phases.forEach(p => { p.done = true; });
+      saveDB();
+      closeModal("editOrderModal");
+      renderAll();
+      toast(`Commessa ${o.code} aggiornata`);
+    }
+
+    function deleteOrder(id) {
+      const o = db.orders.find(x => x.id === id);
+      if (!o) return;
+      db.orders = db.orders.filter(x => x.id !== id);
+      saveDB();
+      renderAll();
+      toast(`Commessa ${o.code} eliminata`);
+    }
+
+    function pickFilter(st, el) {
+      stFilter = st;
+      document.querySelectorAll(".chip[data-st]").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderOrders();
+    }
+
+    function togglePhase(orderId, idx) {
+      const o = db.orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.phases[idx].done = !o.phases[idx].done;
+      const p = pctOrder(o);
+      if (p === 100) o.status = "Completate";
+      else if (o.status === "Completate") o.status = "In Lavorazione";
+      saveDB();
+      renderAll();
+    }
+
+    function renderOrders() {
+      const q = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
+      const box = document.getElementById("ordersContainer");
+      const items = db.orders.filter(o => (stFilter === "Tutte" || o.status === stFilter) && (!q || o.code.toLowerCase().includes(q) || o.client.toLowerCase().includes(q) || o.desc.toLowerCase().includes(q)));
+      if (!items.length) {
+        box.innerHTML = `<p class="section-desc" style="margin:0;">Nessuna commessa trovata.</p>`;
+        return;
+      }
+      box.innerHTML = items.map(o => {
+        const p = pctOrder(o);
+        return `<div class="order-card">
+          <div class="order-head"><div style="cursor:pointer;" onclick="openOrderDetail(${o.id})"><div class="order-code">${o.code}</div><div class="order-name">${o.client} — ${o.desc}</div></div><span class="badge ${badgeCls(o.status)}">${o.status}</span></div>
+          <div class="order-sub">${o.mat} • ${Number(o.hours || 0).toFixed(1)}h • ${p}%</div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${p}%"></div></div>
+          <div class="steps">${o.phases.map((ph, i) => `<button type="button" class="step-chip ${ph.done ? "done" : ""}" onclick="togglePhase(${o.id}, ${i})">${ph.done ? "✓ " : ""}${ph.name}</button>`).join("")}</div>
+          <div class="row"><button type="button" class="btn btn-primary btn-sm" onclick="openOrderDetail(${o.id})">Apri Scheda</button><button type="button" class="btn btn-sm" onclick="openEditOrderModal(${o.id})">Modifica</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteOrder(${o.id})">Elimina</button></div>
+        </div>`;
+      }).join("");
+    }
+
+    function openMachineModal(id) {
+      const m = id ? db.machines.find(x => x.id === id) : null;
+      document.getElementById("machineModalTitle").textContent = m ? "Modifica Macchina" : "Nuova Macchina";
+      document.getElementById("machId").value = m ? m.id : "";
+      document.getElementById("machName").value = m ? m.name : "";
+      document.getElementById("machDept").value = m ? m.dept : "Taglio Laser";
+      document.getElementById("machStatus").value = m ? m.status : "Operativa";
+      document.getElementById("machLoad").value = m ? m.load : 50;
+      document.getElementById("machIp").value = m ? (m.ip || "") : "192.168.1.110";
+      document.getElementById("machProtocol").value = m ? (m.protocol || "OPC-UA") : "OPC-UA";
+      openModal("machineModal");
+    }
+
+    function saveMachine(e) {
+      e.preventDefault();
+      const id = document.getElementById("machId").value;
+      const name = document.getElementById("machName").value.trim();
+      const dept = document.getElementById("machDept").value;
+      const status = document.getElementById("machStatus").value;
+      const load = Math.min(100, Math.max(0, parseInt(document.getElementById("machLoad").value, 10) || 0));
+      const ip = document.getElementById("machIp").value.trim();
+      const protocol = document.getElementById("machProtocol").value;
+      if (!name) return;
+      if (id) {
+        const m = db.machines.find(x => x.id === id);
+        if (m) { m.name = name; m.dept = dept; m.status = status; m.load = load; m.ip = ip; m.protocol = protocol; }
+        toast(`Macchina "${name}" aggiornata`);
+      } else {
+        db.machines.push({ id: "m" + Date.now(), name, dept, status, load, ip, protocol, piecesToday: 0, connected: Boolean(ip) });
+        toast(`Macchina "${name}" aggiunta`);
+      }
+      saveDB();
+      closeModal("machineModal");
+      renderAll();
+    }
+
+    function deleteMachine(id) {
+      const m = db.machines.find(x => x.id === id);
+      if (!m) return;
+      db.machines = db.machines.filter(x => x.id !== id);
+      saveDB();
+      renderAll();
+      toast(`Macchina "${m.name}" eliminata`);
+    }
+
+    function changeMachStatus(id, val) {
+      const m = db.machines.find(x => x.id === id);
+      if (!m) return;
+      m.status = val;
+      saveDB();
+      renderAll();
+      toast(`${m.name}: ${val}`);
+    }
+
+    function pingMachine(id) {
+      const m = db.machines.find(x => x.id === id);
+      if (!m) return;
+      m.connected = true;
+      if (m.status === "Operativa") {
+        m.piecesToday = (Number(m.piecesToday) || 0) + 1;
+        m.load = Math.min(100, Math.max(15, m.load + (Math.floor(Math.random() * 5) - 2)));
+      }
+      saveDB();
+      renderAll();
+      appendCommLog(`Ping OK -> ${m.name} (${m.ip || "LAN"}) • Protocollo ${m.protocol || "OPC-UA"}`);
+      toast(`Telemetria letta da ${m.name}`);
+    }
+
+    function renderMachines() {
+      const box = document.getElementById("machinesContainer");
+      if (!db.machines.length) {
+        box.innerHTML = `<p class="section-desc" style="margin:0;">Nessuna macchina configurata.</p>`;
+        return;
+      }
+      box.innerHTML = db.machines.map(m => {
+        const connBadge = m.connected
+          ? `<span class="badge b-done">PLC Connesso</span>`
+          : `<span class="badge b-wait">Standby</span>`;
+        return `<div class="kpi-card" style="background:var(--surface-subtle); padding:16px;">
+          <div class="order-head">
+            <div>
+              <strong>${m.name}</strong>
+              <div style="font-size:12px; color:var(--ink-muted);">Reparto: ${m.dept}</div>
+            </div>
+            ${connBadge}
+          </div>
+          <div class="telemetry-strip">
+            <span><strong>IP:</strong> ${m.ip || "N/D"}</span>
+            <span>•</span>
+            <span><strong>Proto:</strong> ${m.protocol || "OPC-UA"}</span>
+            <span>•</span>
+            <span><strong>Pezzi oggi:</strong> ${m.piecesToday || 0}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--accent); margin-bottom:4px;">
+            <span>Carico Impianto</span><span>${m.load}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${m.load}%"></div></div>
+          <div class="field"><label>Stato impianto</label><select onchange="changeMachStatus('${m.id}', this.value)">${["Operativa", "Setup", "Manutenzione", "Ferma"].map(st => `<option value="${st}" ${m.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></div>
+          <div class="row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="pingMachine('${m.id}')">Leggi PLC</button>
+            <button type="button" class="btn btn-sm" onclick="openMachineModal('${m.id}')">Modifica</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteMachine('${m.id}')">Elimina</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function fetchMachinesFromGateway(silent = false) {
+      if (!db.lanUrl) return false;
+      const baseUrl = db.lanUrl.replace(/\/+$/, "");
+      try {
+        const res = await fetch(`${baseUrl}/api/machines`, { method: "GET" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.machines)) {
+          data.machines.forEach(remote => {
+            const local = db.machines.find(x => x.id === remote.id || x.name === remote.name);
+            if (local) {
+              local.status = remote.status || local.status;
+              local.load = typeof remote.load === "number" ? remote.load : local.load;
+              local.piecesToday = typeof remote.piecesToday === "number" ? remote.piecesToday : local.piecesToday;
+              local.ip = remote.ip || local.ip;
+              local.protocol = remote.protocol || local.protocol;
+              local.connected = true;
+            }
+          });
+          saveDB();
+          renderAll();
+          appendCommLog(`Sincronizzazione PLC completata da ${baseUrl}`);
+          if (!silent) toast("Dati macchine aggiornati dal Gateway LAN");
+          return true;
+        }
+      } catch (err) {
+        appendCommLog(`Errore connessione ${baseUrl}: ${err.message}`);
+        if (!silent) toast("Impossibile raggiungere il Gateway LAN");
+      }
+      return false;
+    }
+
+    function syncMachinesNow() {
+      if (db.lanUrl) {
+        fetchMachinesFromGateway(false);
+      } else {
+        db.machines.forEach(m => {
+          if (m.status === "Operativa") {
+            m.connected = true;
+            m.piecesToday = (Number(m.piecesToday) || 0) + 1;
+            m.load = Math.min(100, Math.max(20, m.load + (Math.floor(Math.random() * 5) - 2)));
+          }
+        });
+        saveDB();
+        renderAll();
+        toast("Telemetria macchine sincronizzata");
+      }
+    }
+
+    function toggleTelemetrySim() {
+      const btn = document.getElementById("simToggleBtn");
+      if (simPollingRef) {
+        clearInterval(simPollingRef);
+        simPollingRef = null;
+        if (btn) btn.textContent = "Avvia Simulatore Live";
+        appendCommLog("Simulatore telemetria live fermato.");
+        toast("Simulatore fermato");
+        return;
+      }
+      simPollingRef = setInterval(() => {
+        db.machines.forEach(m => {
+          if (m.status === "Operativa") {
+            m.connected = true;
+            m.load = Math.min(100, Math.max(25, m.load + (Math.floor(Math.random() * 7) - 3)));
+            if (Math.random() > 0.5) m.piecesToday = (Number(m.piecesToday) || 0) + 1;
+          }
+        });
+        saveDB();
+        renderAll();
+      }, 3000);
+      if (btn) btn.textContent = "Ferma Simulatore Live";
+      appendCommLog("Simulatore telemetria live avviato (aggiornamento ogni 3s).");
+      toast("Simulatore Macchine 4.0 attivo");
+    }
+
+    async function sendJobToMachine() {
+      const ord = getSelectedOpOrder();
+      const dept = document.getElementById("deptSelect").value;
+      if (!ord) return;
+      const mach = db.machines.find(m => m.dept === dept) || db.machines[0];
+      if (!mach) { toast("Nessuna macchina associata al reparto"); return; }
+      mach.connected = true;
+      mach.status = "Operativa";
+      saveDB();
+      renderAll();
+      if (db.lanUrl) {
+        try {
+          await fetch(`${db.lanUrl.replace(/\/+$/, "")}/api/command`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ machineId: mach.id, machineName: mach.name, orderCode: ord.code, client: ord.client, desc: ord.desc })
+          });
+        } catch (e) {}
+      }
+      appendCommLog(`Programma commessa ${ord.code} inviato a ${mach.name} (${mach.ip || "LAN"})`);
+      toast(`Commessa ${ord.code} inviata a ${mach.name}`);
+    }
+
+    function openStockModal(id) {
+      const item = id ? db.stock.find(s => s.id === id) : null;
+      document.getElementById("stockModalTitle").textContent = item ? "Modifica Prodotto Magazzino" : "Aggiungi Prodotto a Magazzino";
+      document.getElementById("stkId").value = item ? item.id : "";
+      document.getElementById("stkName").value = item ? item.name : "";
+      document.getElementById("stkQty").value = item ? item.qty : 10;
+      document.getElementById("stkMin").value = item ? item.min : 5;
+      document.getElementById("stkUnit").value = item ? item.unit : "fogli";
+      openModal("stockModal");
+    }
+
+    function saveStockProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById("stkId").value;
+      const name = document.getElementById("stkName").value.trim();
+      const qty = Math.max(0, parseInt(document.getElementById("stkQty").value, 10) || 0);
+      const min = Math.max(0, parseInt(document.getElementById("stkMin").value, 10) || 0);
+      const unit = document.getElementById("stkUnit").value;
+      if (!name) return;
+      if (id) {
+        const item = db.stock.find(s => String(s.id) === String(id));
+        if (item) { item.name = name; item.qty = qty; item.min = min; item.unit = unit; }
+        toast(`Prodotto "${name}" aggiornato`);
+      } else {
+        db.stock.unshift({ id: Date.now(), name, qty, min, unit });
+        toast(`Prodotto "${name}" aggiunto a magazzino`);
+      }
+      saveDB();
+      closeModal("stockModal");
+      renderAll();
+    }
+
+    function deleteStockProduct(id) {
+      const item = db.stock.find(s => s.id === id);
+      if (!item) return;
+      db.stock = db.stock.filter(s => s.id !== id);
+      saveDB();
+      renderAll();
+      toast(`Prodotto "${item.name}" eliminato`);
+    }
+
+    function toggleLowStock(lowOnly) {
+      onlyLowStock = lowOnly;
+      document.getElementById("fltAllMat").classList.toggle("active", !lowOnly);
+      document.getElementById("fltLowMat").classList.toggle("active", lowOnly);
+      renderStock();
+    }
+
+    function modStock(id, d) {
+      const item = db.stock.find(s => s.id === id);
+      if (!item) return;
+      item.qty = Math.max(0, item.qty + d);
+      saveDB();
+      renderAll();
+    }
+
+    function renderStock() {
+      const q = (document.getElementById("matSearch")?.value || "").toLowerCase().trim();
+      const list = db.stock.filter(s => (!onlyLowStock || s.qty <= s.min) && (!q || s.name.toLowerCase().includes(q)));
+      document.getElementById("stockContainer").innerHTML = list.length ? list.map(s => {
+        const tag = s.qty === 0 ? `<span class="badge b-late">Esaurito</span>` : s.qty <= s.min ? `<span class="badge b-wait">Scorta Bassa</span>` : `<span class="badge b-done">OK</span>`;
+        return `<div class="stock-item"><div><div style="font-weight:700;">${s.name}</div><div style="font-size:12px; color:var(--ink-muted);">Giacenza: <strong>${s.qty} ${s.unit}</strong> (Min: ${s.min} ${s.unit})</div></div>
+          <div class="row">${tag}<button type="button" class="btn btn-sm" onclick="modStock(${s.id}, -1)">-1</button><button type="button" class="btn btn-sm" onclick="modStock(${s.id}, 1)">+1</button><button type="button" class="btn btn-sm btn-primary" onclick="modStock(${s.id}, 10)">+10</button><button type="button" class="btn btn-sm" onclick="openStockModal(${s.id})">Modifica</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteStockProduct(${s.id})">Elimina</button></div></div>`;
+      }).join("") : `<p class="section-desc" style="margin:0;">Nessun materiale corrisponde ai filtri.</p>`;
+    }
+
+    function getSelectedOpOrder() {
+      const sel = document.getElementById("opOrderSelect");
+      return db.orders.find(o => String(o.id) === String(sel.value)) || db.orders[0] || null;
+    }
+
+    function renderOperatorView() {
+      const deptSel = document.getElementById("deptSelect");
+      const uniqueDepts = [...new Set([...PHASES, ...db.machines.map(m => m.dept)])];
+      const prevDept = deptSel.value;
+      deptSel.innerHTML = uniqueDepts.map(d => `<option value="${d}">${d}</option>`).join("");
+      if (prevDept && uniqueDepts.includes(prevDept)) deptSel.value = prevDept;
+      const dept = deptSel.value;
+      const sel = document.getElementById("opOrderSelect");
+      const prev = sel.value;
+      const matching = db.orders.filter(o => { const next = o.phases.find(p => !p.done); return next && next.name === dept; });
+      const pool = matching.length ? matching : db.orders;
+      sel.innerHTML = pool.map(o => `<option value="${o.id}">${o.code} — ${o.client}</option>`).join("");
+      if (prev && pool.some(o => String(o.id) === String(prev))) sel.value = prev;
+      const ord = getSelectedOpOrder();
+      const next = ord ? ord.phases.find(p => !p.done) : null;
+      document.getElementById("opOrderInfo").innerHTML = ord ? `<p style="font-size:14px;"><strong>Lavorazione:</strong> ${ord.desc}</p><p style="font-size:13px; color:var(--accent); font-weight:600;">Fase attiva: ${next ? next.name : "Completata"} • Ore consuntivate: ${Number(ord.hours || 0).toFixed(1)}h</p>` : `<p class="section-desc" style="margin:0;">Nessuna commessa disponibile.</p>`;
+    }
+
+    function fmtTime(sec) {
+      return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(n => String(n).padStart(2, "0")).join(":");
+    }
+
+    function opStart() {
+      if (opTimerRef) return;
+      opTimerRef = setInterval(() => {
+        opSec += 1;
+        document.getElementById("opTimer").textContent = fmtTime(opSec);
+      }, 1000);
+      toast("Cronometro avviato");
+    }
+
+    function opPause() {
+      clearInterval(opTimerRef);
+      opTimerRef = null;
+      toast("Cronometro in pausa");
+    }
+
+    function confirmAdvanceStep() {
+      const ord = getSelectedOpOrder();
+      if (!ord) return;
+      const idx = ord.phases.findIndex(p => !p.done);
+      const hrs = Math.max(0, parseFloat(document.getElementById("advHours").value) || 0);
+      const scrap = Math.max(0, parseInt(document.getElementById("advScrap").value, 10) || 0);
+      const matId = document.getElementById("advMatSelect").value;
+      const note = document.getElementById("advNote").value.trim();
+      ord.hours = Number(ord.hours || 0) + hrs;
+      if (note) ord.notes = ord.notes ? `${ord.notes}\n• ${note}` : `• ${note}`;
+      if (idx !== -1) {
+        ord.phases[idx].done = true;
+        if (ord.phases.every(p => p.done)) ord.status = "Completate";
+        else if (ord.status === "In Attesa") ord.status = "In Lavorazione";
+      }
+      if (matId && scrap > 0) {
+        const st = db.stock.find(s => String(s.id) === String(matId));
+        if (st) st.qty = Math.max(0, st.qty - scrap);
+      }
+      opPause();
+      opSec = 0;
+      document.getElementById("opTimer").textContent = "00:00:00";
+      saveDB();
+      closeModal("advanceModal");
+      renderAll();
+      toast(`Avanzamento salvato per ${ord.code}`);
+    }
+
+    function fillCsvSample() {
+      document.getElementById("csvPaste").value = "COM-2026-010; Carpenteria Valdarno; Trave HEB 180; S275JR\nCOM-2026-011; Officina Nord; Carter lamiera piegata; Inox 304 2mm";
+      parseCsvPreview();
+    }
+
+    function handleCsvFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("csvPaste").value = String(reader.result || "");
+        parseCsvPreview();
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCsvPreview() {
+      const lines = (document.getElementById("csvPaste").value || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      parsedCsvRows = [];
+      for (const line of lines) {
+        const sep = line.includes("\t") ? "\t" : (line.includes(";") ? ";" : ",");
+        const parts = line.split(sep).map(p => p.trim());
+        if (parts.length >= 3 && parts[0] && parts[1]) parsedCsvRows.push({ code: parts[0], client: parts[1], desc: parts[2], mat: parts[3] || "Materiale da importazione" });
+      }
+      const box = document.getElementById("csvPreviewBox");
+      if (!parsedCsvRows.length) {
+        box.innerHTML = `<p style="font-size:12px; color:var(--ink-muted);">Anteprima Dati Riconosciuti (0 righe valide)</p>`;
+        return;
+      }
+      box.innerHTML = `<p style="font-size:12px; color:var(--ok-text); font-weight:700;">Anteprima Dati Riconosciuti (${parsedCsvRows.length} righe valide)</p><table class="preview-table"><thead><tr><th>Codice</th><th>Cliente</th><th>Descrizione</th><th>Materiale</th></tr></thead><tbody>${parsedCsvRows.map(r => `<tr><td>${r.code}</td><td>${r.client}</td><td>${r.desc}</td><td>${r.mat}</td></tr>`).join("")}</tbody></table>`;
+    }
+
+    function applyCsvImport() {
+      if (!parsedCsvRows.length) { toast("Nessuna riga valida da importare"); return; }
+      parsedCsvRows.forEach((r, i) => db.orders.unshift({ id: Date.now() + i, code: r.code, client: r.client, desc: r.desc, mat: r.mat, status: "In Attesa", hours: 0, notes: "", phases: PHASES.map(name => ({ name, done: false })) }));
+      saveDB();
+      parsedCsvRows = [];
+      document.getElementById("csvPaste").value = "";
+      document.getElementById("csvPreviewBox").innerHTML = "";
+      closeModal("importModal");
+      renderAll();
+      toast("Commesse importate con successo");
+    }
+
+    function updateLanPill() {
+      const pill = document.getElementById("lanPill");
+      if (db.lanUrl) {
+        pill.textContent = `● LAN 4.0: ${db.lanUrl}`;
+        pill.classList.add("online");
+      } else {
+        pill.textContent = "● Locale / Offline-First";
+        pill.classList.remove("online");
+      }
+    }
+
+    async function testLanUrl() {
+      const u = document.getElementById("lanUrlInput").value.trim().replace(/\/+$/, "");
+      if (!u) { toast("Inserisci un indirizzo server"); return; }
+      try {
+        const res = await fetch(`${u}/api/health`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        appendCommLog(`Connessione riuscita con ${u}`);
+        toast("Gateway Macchine raggiungibile!");
+      } catch (err) {
+        appendCommLog(`Test fallito su ${u} (${err.message})`);
+        toast("Server non raggiungibile — verifica IP/porta");
+      }
+    }
+
+    function saveLanUrl() {
+      db.lanUrl = document.getElementById("lanUrlInput").value.trim();
+      saveDB();
+      updateLanPill();
+      clearInterval(lanPollingRef);
+      if (db.lanUrl) {
+        fetchMachinesFromGateway(false);
+        lanPollingRef = setInterval(() => fetchMachinesFromGateway(true), 5000);
+      }
+      closeModal("lanModal");
+      toast(db.lanUrl ? "Connessione Macchine 4.0 salvata" : "Modalità locale attiva");
+    }
+
+    function exportCSV() {
+      const rows = [["Codice", "Cliente", "Descrizione", "Stato", "Avanzamento %", "Ore"]];
+      db.orders.forEach(o => rows.push([o.code, o.client, o.desc, o.status, pctOrder(o), Number(o.hours || 0).toFixed(1)]));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(";")).join("\n")], { type: "text/csv;charset=utf-8;" }));
+      a.download = "steelflow_commesse.csv";
+      a.click();
+      toast("Esportato CSV");
+    }
+
+    function exportJSON() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }));
+      a.download = "steelflow_backup.json";
+      a.click();
+      toast("Esportato backup JSON");
+    }
+
+    function resetDemoData() {
+      db = cloneDemo();
+      saveDB();
+      renderAll();
+      toast("Dati demo ripristinati");
+    }
+
+    function renderAll() {
+      try { updateLanPill(); } catch (e) {}
+      try { renderKPI(); } catch (e) {}
+      try { renderCharts(); } catch (e) {}
+      try { renderDashList(); } catch (e) {}
+      try { renderOrders(); } catch (e) {}
+      try { renderMachines(); } catch (e) {}
+      try { renderStock(); } catch (e) {}
+      try { renderOperatorView(); } catch (e) {}
+    }
+
+    bindNavButtons();
+    renderAll();
+    if (db.lanUrl) {
+      lanPollingRef = setInterval(() => fetchMachinesFromGateway(true), 5000);
+    }
+  </script>
+</body>
+</html>
